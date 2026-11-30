@@ -34,7 +34,7 @@ void registerWorkload(std::span<const int> sizes) {
 }
 
 void registerMixedWorkloads() {
-    constexpr int MULTITUDE_SIZE = 1'000'000;
+    constexpr int MULTITUDE_SIZE = 64'000;
     constexpr int PERCENT_STEP = 5;
 
     forEachBackend([]<typename Backend>(const char* backend) {

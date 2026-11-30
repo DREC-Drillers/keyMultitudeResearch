@@ -1,5 +1,5 @@
 backends = ["vector", "set", "avl", "rb", "btree32"]
-sizes = [1_000_000]
+sizes = [64_000]
 repetitions = 5
 report = "insert-query-ratio"
 
