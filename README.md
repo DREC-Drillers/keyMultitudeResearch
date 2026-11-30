@@ -101,7 +101,7 @@ ctest --preset release
 
 ![Время операций при разных степенях B-дерева](benchmarks/results/btreeDegreeDependency/fixedSize1000000/degreeTradeoff-1000000.png)
 
-[Таблицы и графики по операциям](benchmarks/results/btreeDegreeDependency/fixedSize1000000/summary.md) · [Повторный прогон 28 ноября](benchmarks/results/2026-11-29/btree-degree/summary.md)
+[Таблицы и графики по операциям](benchmarks/results/btreeDegreeDependency/fixedSize1000000/summary.md)
 
 ### 4. Исследование на нагрузке "Каталог товаров"
 
