@@ -31,7 +31,7 @@ std::vector<Command> Parser::parse(lexer::TokenStream& tokens) const {
     while (!tokens.atEnd()) {
         const auto& commandToken = tokens.peekToken();
         const auto& command = tokens.expectIdent("Expected command k, q, m or n");
-        if (command == "k") {
+        if (command == "k") { // TODO refactor 
             commands.emplace_back(
                 InsertKey{readKey(tokens, "Expected a key after k")});
         } else if (command == "q") {

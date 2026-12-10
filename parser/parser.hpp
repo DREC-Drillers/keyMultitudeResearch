@@ -26,7 +26,7 @@ struct CountLessThan {
 };
 
 using Command =
-    std::variant<InsertKey, CountInRange, FindKthSmallest, CountLessThan>;
+    std::variant<InsertKey, CountInRange, FindKthSmallest, CountLessThan>; // TODO в settings вынести
 
 class Parser {
 public:

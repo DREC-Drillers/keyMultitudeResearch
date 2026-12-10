@@ -19,7 +19,7 @@ concept KeyMultitudeBackend =
     };
 
 template <KeyMultitudeBackend Backend>
-class KeyMultitude {
+class KeyMultitude {  //TODO make friend with backends. Static-assert вместо концепта 
 public:
     using KeyType = int;
     using SizeType = std::size_t;

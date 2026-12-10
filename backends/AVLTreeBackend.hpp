@@ -6,7 +6,7 @@
 
 namespace key_multitude {
 
-class AVLTreeBackend {
+class AVLTreeBackend { // TODO methods make private 
 public:
     bool insertKey(int key) { return tree_.insert(key); }
 

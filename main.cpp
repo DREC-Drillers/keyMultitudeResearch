@@ -21,7 +21,7 @@ int main(int argc, char* argv[]) {
         KeyMultitude<AVLTreeBackend> keys;
 
         for (const auto& command : commands) {
-            if (const auto* op = std::get_if<InsertKey>(&command)) {
+            if (const auto* op = std::get_if<InsertKey>(&command)) {  //TODO сделать табличку с сопоставлением операции и указателя грубо говоря на нее 
                 keys.insertKey(op->key);
             } else if (const auto* op = std::get_if<CountInRange>(&command)) {
                 std::cout << keys.countKeysInRange(op->left, op->right) << ' ';
@@ -36,6 +36,10 @@ int main(int argc, char* argv[]) {
 
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
+        return EXIT_FAILURE;
+    }
+    catch (...) {
+        std::cerr << "Unknown exception\n";
         return EXIT_FAILURE;
     }
 }
