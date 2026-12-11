@@ -1,12 +1,39 @@
 #include <cstdlib>
 #include <exception>
 #include <iostream>
-#include <type_traits>
 #include <variant>
 
 #include "backends/AVLTreeBackend.hpp"
 #include "keyMultitude.hpp"
 #include "parser/parser.hpp"
+
+namespace key_multitude {
+namespace {
+
+template <KeyMultitudeBackend Backend>
+struct CommandExecutor {
+    KeyMultitude<Backend>& keys;
+    std::ostream& out;
+
+    void operator()(const InsertKey& op) const {
+        keys.insertKey(op.key);
+    }
+
+    void operator()(const CountInRange& op) const {
+        out << keys.countKeysInRange(op.left, op.right) << ' ';
+    }
+
+    void operator()(const FindKthSmallest& op) const {
+        out << keys.findKthSmallestKey(op.rank) << ' ';
+    }
+
+    void operator()(const CountLessThan& op) const {
+        out << keys.countKeysLessThan(op.key) << ' ';
+    }
+};
+
+} // namespace
+} // namespace key_multitude
 
 int main(int argc, char* argv[]) {
     using namespace key_multitude;
@@ -19,17 +46,10 @@ int main(int argc, char* argv[]) {
     try {
         const auto commands = key_multitude::parse(argv[1]);
         KeyMultitude<AVLTreeBackend> keys;
+        const CommandExecutor execute{keys, std::cout};
 
         for (const auto& command : commands) {
-            if (const auto* op = std::get_if<InsertKey>(&command)) {  //TODO сделать табличку с сопоставлением операции и указателя грубо говоря на нее 
-                keys.insertKey(op->key);
-            } else if (const auto* op = std::get_if<CountInRange>(&command)) {
-                std::cout << keys.countKeysInRange(op->left, op->right) << ' ';
-            } else if (const auto* op = std::get_if<FindKthSmallest>(&command)) {
-                std::cout << keys.findKthSmallestKey(op->rank) << ' ';
-            } else if (const auto* op = std::get_if<CountLessThan>(&command)) {
-                std::cout << keys.countKeysLessThan(op->key) << ' ';
-            }
+            std::visit(execute, command);
         }
 
         std::cout << '\n';
