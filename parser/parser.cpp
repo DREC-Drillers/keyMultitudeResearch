@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <file.h>
 #include <lexer/lexer.h>
+#include <lexer/token_stream.h>
 #include <string>
 #include <utility>
 
@@ -20,13 +21,13 @@ int readKey(lexer::TokenStream& tokens, const std::string& message) {
 
 } // namespace
 
-std::vector<Command> Parser::parse(const std::filesystem::path& path) const {
+std::vector<Command> parse(const std::filesystem::path& path) {
     lexer::Lexer input(generalFunctions::readFile(path), path);
     auto tokens = input.tokenize();
     return parse(tokens);
 }
 
-std::vector<Command> Parser::parse(lexer::TokenStream& tokens) const {
+std::vector<Command> parse(lexer::TokenStream& tokens) {
     std::vector<Command> commands;
     while (!tokens.atEnd()) {
         const auto& commandToken = tokens.peekToken();

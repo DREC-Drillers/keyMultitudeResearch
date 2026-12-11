@@ -17,7 +17,7 @@ int main(int argc, char* argv[]) {
     }
 
     try {
-        const auto commands = Parser{}.parse(argv[1]);
+        const auto commands = key_multitude::parse(argv[1]);
         KeyMultitude<AVLTreeBackend> keys;
 
         for (const auto& command : commands) {

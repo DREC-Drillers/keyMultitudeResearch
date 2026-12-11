@@ -2,9 +2,12 @@
 
 #include <cstddef>
 #include <filesystem>
-#include <lexer/token_stream.h>
 #include <variant>
 #include <vector>
+
+namespace lexer {
+class TokenStream;
+}
 
 namespace key_multitude {
 
@@ -28,10 +31,7 @@ struct CountLessThan {
 using Command =
     std::variant<InsertKey, CountInRange, FindKthSmallest, CountLessThan>; // TODO в settings вынести
 
-class Parser {
-public:
-    std::vector<Command> parse(const std::filesystem::path& path) const;
-    std::vector<Command> parse(lexer::TokenStream& tokens) const;
-};
+std::vector<Command> parse(const std::filesystem::path& path);
+std::vector<Command> parse(lexer::TokenStream& tokens);
 
 } // namespace key_multitude
