@@ -6,8 +6,12 @@
 
 namespace key_multitude {
 
-class AVLTreeBackend { // TODO methods make private 
-public:
+template <class Backend>
+class KeyMultitude;
+
+class AVLTreeBackend {
+    friend class KeyMultitude<AVLTreeBackend>;
+
     bool insertKey(int key) { return tree_.insert(key); }
 
     std::size_t size() const noexcept { return tree_.size(); }
@@ -25,7 +29,6 @@ public:
 
     int getKeyBySortedIndex(std::size_t index) const { return tree_.select(index); }
 
-private:
     general_functions::AVLTree<int> tree_;
 };
 

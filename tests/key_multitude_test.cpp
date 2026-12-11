@@ -29,11 +29,6 @@ class KeyMultitudeTest : public ::testing::Test {};
 
 TYPED_TEST_SUITE(KeyMultitudeTest, Backends);
 
-static_assert(key_multitude::KeyMultitudeBackend<key_multitude::VectorBackend>);
-static_assert(key_multitude::KeyMultitudeBackend<key_multitude::SetBackend>);
-static_assert(key_multitude::KeyMultitudeBackend<key_multitude::BTreeBackend<2>>);
-static_assert(!key_multitude::KeyMultitudeBackend<int>);
-
 TEST(SetBackendTest, StoresUniqueKeysAndSupportsOrderQueries) {
     key_multitude::KeyMultitude<key_multitude::SetBackend> keys;
     EXPECT_TRUE(keys.insertKey(8));
@@ -115,31 +110,18 @@ TYPED_TEST(KeyMultitudeTest, ExtremeIntegerKeys) {
     EXPECT_EQ(keys.countKeysInRange(MAX_KEY, MAX_KEY), 0U);
 }
 
-TYPED_TEST(KeyMultitudeTest, AcceptsPopulatedBackend) {
+TYPED_TEST(KeyMultitudeTest, AcceptsBackendByMove) {
     TypeParam backend;
-    backend.insertKey(9);
-    backend.insertKey(1);
-    backend.insertKey(9);
-    const key_multitude::KeyMultitude<TypeParam> keys(std::move(backend));
+    key_multitude::KeyMultitude<TypeParam> keys(std::move(backend));
+    EXPECT_TRUE(keys.empty());
+    keys.insertKey(9);
+    keys.insertKey(1);
+    keys.insertKey(9);
 
     EXPECT_EQ(keys.size(), 3U);
     EXPECT_EQ(keys.findKthSmallestKey(1), 1);
     EXPECT_EQ(keys.findKthSmallestKey(2), 9);
     EXPECT_EQ(keys.findKthSmallestKey(3), 9);
-}
-
-TYPED_TEST(KeyMultitudeTest, BackendValidatesRangesAndIndicesDirectly) {
-    TypeParam backend;
-    EXPECT_THROW(backend.getKeyBySortedIndex(0), std::out_of_range);
-    backend.insertKey(3);
-
-    EXPECT_EQ(backend.countKeysInRange(3, 3), 0U);
-    EXPECT_THROW(backend.countKeysInRange(4, 2), std::invalid_argument);
-    EXPECT_EQ(backend.getKeyBySortedIndex(0), 3);
-    EXPECT_THROW(backend.getKeyBySortedIndex(1), std::out_of_range);
-    EXPECT_THROW(
-        backend.getKeyBySortedIndex(std::numeric_limits<std::size_t>::max()),
-        std::out_of_range);
 }
 
 TYPED_TEST(KeyMultitudeTest, CopyHasIndependentStorage) {

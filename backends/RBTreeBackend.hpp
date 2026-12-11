@@ -7,11 +7,14 @@
 
 namespace key_multitude {
 
+template <class Backend>
+class KeyMultitude;
+
 class RBTreeBackend {
-private:
+    friend class KeyMultitude<RBTreeBackend>;
+
     red_black_tree::redBlackTree_t<int, std::less<int>> tree_;
 
-public:
     bool insertKey(int key) {
         const auto previousSize = tree_.size();
         tree_.insert(key);

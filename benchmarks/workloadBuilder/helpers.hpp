@@ -56,7 +56,7 @@ inline std::vector<int> makePopulationKeys(int size) {
     return keys;
 }
 
-template <KeyMultitudeBackend Backend>
+template <typename Backend>
 void fillMultitude(KeyMultitude<Backend>& keys,
                    std::span<const int> populationKeys) {
     for (int key : populationKeys) {
@@ -64,7 +64,7 @@ void fillMultitude(KeyMultitude<Backend>& keys,
     }
 }
 
-template <KeyMultitudeBackend Backend>
+template <typename Backend>
 void fillMultitude(KeyMultitude<Backend>& keys, int size) {
     fillMultitude(keys, makePopulationKeys(size));
 }

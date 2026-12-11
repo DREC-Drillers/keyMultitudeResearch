@@ -8,18 +8,18 @@
 namespace key_multitude {
 
 template <class Backend>
-concept KeyMultitudeBackend =
-    requires(Backend& backend, const Backend& constBackend, int key, int left,
-             int right, std::size_t zeroBasedIndex) {
-        { backend.insertKey(key) } -> std::same_as<bool>;
-        { constBackend.size() } -> std::same_as<std::size_t>;
-        { constBackend.countKeysLessThan(key) } -> std::same_as<std::size_t>;
-        { constBackend.countKeysInRange(left, right) } -> std::same_as<std::size_t>;
-        { constBackend.getKeyBySortedIndex(zeroBasedIndex) } -> std::same_as<int>;
-    };
+class KeyMultitude {
+    static_assert(
+        requires(Backend& backend, const Backend& constBackend, int key, int left,
+                 int right, std::size_t zeroBasedIndex) {
+            { backend.insertKey(key) } -> std::same_as<bool>;
+            { constBackend.size() } -> std::same_as<std::size_t>;
+            { constBackend.countKeysLessThan(key) } -> std::same_as<std::size_t>;
+            { constBackend.countKeysInRange(left, right) } -> std::same_as<std::size_t>;
+            { constBackend.getKeyBySortedIndex(zeroBasedIndex) } -> std::same_as<int>;
+        },
+        "Backend must provide the operations required by KeyMultitude");
 
-template <KeyMultitudeBackend Backend>
-class KeyMultitude {  //TODO make friend with backends. Static-assert вместо концепта 
 public:
     using KeyType = int;
     using SizeType = std::size_t;

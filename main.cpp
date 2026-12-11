@@ -10,7 +10,7 @@
 namespace key_multitude {
 namespace {
 
-template <KeyMultitudeBackend Backend>
+template <typename Backend>
 struct CommandExecutor {
     KeyMultitude<Backend>& keys;
     std::ostream& out;

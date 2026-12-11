@@ -10,7 +10,7 @@ namespace key_multitude::benchmark_workload {
 struct CountLessWorkload {
     static constexpr auto NAME = "count_less";
 
-    template <KeyMultitudeBackend Backend>
+    template <typename Backend>
     static void measure(benchmark::State& state) {
         const auto workload =
             WorkloadBuilder(static_cast<int>(state.range(0))).build();

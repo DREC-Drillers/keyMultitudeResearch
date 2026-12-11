@@ -7,8 +7,12 @@
 
 namespace key_multitude {
 
+template <class Backend>
+class KeyMultitude;
+
 class SetBackend {
-public:
+    friend class KeyMultitude<SetBackend>;
+
     bool insertKey(int key) { return keys_.insert(key).second; }
 
     std::size_t size() const noexcept { return keys_.size(); }
@@ -37,7 +41,6 @@ public:
                           static_cast<std::ptrdiff_t>(zeroBasedIndex));
     }
 
-private:
     std::set<int> keys_;
 };
 
