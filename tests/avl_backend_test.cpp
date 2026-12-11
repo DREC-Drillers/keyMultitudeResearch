@@ -56,7 +56,8 @@ TEST(AVLBackendTest, AllFourRotationCases) {
             EXPECT_TRUE(tree.insertKey(key));
         }
         for (std::size_t index = 0; index < 3; ++index) {
-            EXPECT_EQ(tree.findKthSmallestKey(index + 1), static_cast<int>(index + 1));
+            EXPECT_EQ(tree.findKthSmallestKey(index + 1),
+                      static_cast<int>(index + 1));
             EXPECT_EQ(tree.countKeysLessThan(static_cast<int>(index + 1)), index);
         }
     }

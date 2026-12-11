@@ -31,7 +31,8 @@ Command parseCountInRange(lexer::TokenStream& tokens) {
     const auto& rightToken = tokens.peekToken();
     const auto right = readKey(tokens, "Expected the right range boundary");
     if (left > right) {
-        tokens.failAtToken(rightToken, "Right boundary must be at least the left boundary");
+        tokens.failAtToken(rightToken,
+                           "Right boundary must be at least the left boundary");
     }
     return CountInRange{left, right};
 }
@@ -40,7 +41,8 @@ Command parseFindKthSmallest(lexer::TokenStream& tokens) {
     const auto& rankToken = tokens.peekToken();
     const auto rank = tokens.expectInt("Expected a rank after m");
     if (rank <= 0 || !std::in_range<std::size_t>(rank)) {
-        tokens.failAtToken(rankToken, "Expected a positive rank in range for size_t");
+        tokens.failAtToken(rankToken,
+                           "Expected a positive rank in range for size_t");
     }
     return FindKthSmallest{static_cast<std::size_t>(rank)};
 }
@@ -60,7 +62,6 @@ std::vector<Command> parse(const std::filesystem::path& path) {
 }
 
 std::vector<Command> parse(lexer::TokenStream& tokens) {
-    
     static const std::unordered_map<std::string_view, ParseCommand> parsers{
         {"k", parseInsertKey},
         {"q", parseCountInRange},

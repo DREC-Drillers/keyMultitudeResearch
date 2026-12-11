@@ -15,9 +15,7 @@ struct CommandExecutor {
     KeyMultitude<Backend>& keys;
     std::ostream& out;
 
-    void operator()(const InsertKey& op) const {
-        keys.insertKey(op.key);
-    }
+    void operator()(const InsertKey& op) const { keys.insertKey(op.key); }
 
     void operator()(const CountInRange& op) const {
         out << keys.countKeysInRange(op.left, op.right) << ' ';
@@ -57,8 +55,7 @@ int main(int argc, char* argv[]) {
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return EXIT_FAILURE;
-    }
-    catch (...) {
+    } catch (...) {
         std::cerr << "Unknown exception\n";
         return EXIT_FAILURE;
     }

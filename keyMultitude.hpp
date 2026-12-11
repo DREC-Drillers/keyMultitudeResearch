@@ -15,8 +15,12 @@ class KeyMultitude {
             { backend.insertKey(key) } -> std::same_as<bool>;
             { constBackend.size() } -> std::same_as<std::size_t>;
             { constBackend.countKeysLessThan(key) } -> std::same_as<std::size_t>;
-            { constBackend.countKeysInRange(left, right) } -> std::same_as<std::size_t>;
-            { constBackend.getKeyBySortedIndex(zeroBasedIndex) } -> std::same_as<int>;
+            {
+                constBackend.countKeysInRange(left, right)
+            } -> std::same_as<std::size_t>;
+            {
+                constBackend.getKeyBySortedIndex(zeroBasedIndex)
+            } -> std::same_as<int>;
         },
         "Backend must provide the operations required by KeyMultitude");
 
