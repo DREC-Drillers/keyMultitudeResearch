@@ -2,8 +2,12 @@
 
 #include <cstddef>
 #include <file.h>
+#include <functional>
 #include <lexer/lexer.h>
+#include <lexer/token_stream.h>
 #include <string>
+#include <string_view>
+#include <unordered_map>
 #include <utility>
 
 namespace key_multitude {
@@ -18,45 +22,62 @@ int readKey(lexer::TokenStream& tokens, const std::string& message) {
     return static_cast<int>(key);
 }
 
+Command parseInsertKey(lexer::TokenStream& tokens) {
+    return InsertKey{readKey(tokens, "Expected a key after k")};
+}
+
+Command parseCountInRange(lexer::TokenStream& tokens) {
+    const auto left = readKey(tokens, "Expected the left range boundary");
+    const auto& rightToken = tokens.peekToken();
+    const auto right = readKey(tokens, "Expected the right range boundary");
+    if (left > right) {
+        tokens.failAtToken(rightToken,
+                           "Right boundary must be at least the left boundary");
+    }
+    return CountInRange{left, right};
+}
+
+Command parseFindKthSmallest(lexer::TokenStream& tokens) {
+    const auto& rankToken = tokens.peekToken();
+    const auto rank = tokens.expectInt("Expected a rank after m");
+    if (rank <= 0 || !std::in_range<std::size_t>(rank)) {
+        tokens.failAtToken(rankToken,
+                           "Expected a positive rank in range for size_t");
+    }
+    return FindKthSmallest{static_cast<std::size_t>(rank)};
+}
+
+Command parseCountLessThan(lexer::TokenStream& tokens) {
+    return CountLessThan{readKey(tokens, "Expected a key after n")};
+}
+
+using ParseCommand = std::function<Command(lexer::TokenStream&)>;
+
 } // namespace
 
-std::vector<Command> Parser::parse(const std::filesystem::path& path) const {
+std::vector<Command> parse(const std::filesystem::path& path) {
     lexer::Lexer input(generalFunctions::readFile(path), path);
     auto tokens = input.tokenize();
     return parse(tokens);
 }
 
-std::vector<Command> Parser::parse(lexer::TokenStream& tokens) const {
+std::vector<Command> parse(lexer::TokenStream& tokens) {
+    static const std::unordered_map<std::string_view, ParseCommand> parsers{
+        {"k", parseInsertKey},
+        {"q", parseCountInRange},
+        {"m", parseFindKthSmallest},
+        {"n", parseCountLessThan},
+    };
+
     std::vector<Command> commands;
     while (!tokens.atEnd()) {
         const auto& commandToken = tokens.peekToken();
-        const auto& command = tokens.expectIdent("Expected command k, q, m or n");
-        if (command == "k") {
-            commands.emplace_back(
-                InsertKey{readKey(tokens, "Expected a key after k")});
-        } else if (command == "q") {
-            const auto left = readKey(tokens, "Expected the left range boundary");
-            const auto& rightToken = tokens.peekToken();
-            const auto right = readKey(tokens, "Expected the right range boundary");
-            if (left > right) {
-                tokens.failAtToken(
-                    rightToken, "Right boundary must be at least the left boundary");
-            }
-            commands.emplace_back(CountInRange{left, right});
-        } else if (command == "m") {
-            const auto& rankToken = tokens.peekToken();
-            const auto rank = tokens.expectInt("Expected a rank after m");
-            if (rank <= 0 || !std::in_range<std::size_t>(rank)) {
-                tokens.failAtToken(rankToken,
-                                   "Expected a positive rank in range for size_t");
-            }
-            commands.emplace_back(FindKthSmallest{static_cast<std::size_t>(rank)});
-        } else if (command == "n") {
-            commands.emplace_back(
-                CountLessThan{readKey(tokens, "Expected a key after n")});
-        } else {
+        const auto& command = tokens.expectIdent("Expected a command");
+        const auto parser = parsers.find(command);
+        if (parser == parsers.end()) {
             tokens.failAtToken(commandToken, "Unknown command: " + command);
         }
+        commands.emplace_back(parser->second(tokens));
     }
 
     return commands;

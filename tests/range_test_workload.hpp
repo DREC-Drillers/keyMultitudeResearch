@@ -59,7 +59,7 @@ inline RangeWorkload makeRangeWorkload(int initialSize, int insertCount,
     return workload;
 }
 
-template <KeyMultitudeBackend Backend, typename Observe>
+template <typename Backend, typename Observe>
 void replay(KeyMultitude<Backend>& keys, const RangeWorkload& workload,
             Observe observe) {
     for (const auto& operation : workload.operations) {

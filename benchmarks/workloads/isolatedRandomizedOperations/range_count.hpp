@@ -11,7 +11,7 @@ namespace key_multitude::benchmark_workload {
 struct RangeCountWorkload {
     static constexpr auto NAME = "range_count";
 
-    template <KeyMultitudeBackend Backend>
+    template <typename Backend>
     static void measure(benchmark::State& state) {
         const auto size = static_cast<int>(state.range(0));
         const int width = std::max(1, size / 100);

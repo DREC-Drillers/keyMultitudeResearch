@@ -15,35 +15,35 @@
 #include "keyMultitude.hpp"
 
 namespace {
-using AVLTree = key_multitude::AVLTreeBackend;
+using AVLKeys = key_multitude::KeyMultitude<key_multitude::AVLTreeBackend>;
 
 TEST(AVLBackendTest, EmptyAndInvalidQueries) {
-    AVLTree tree;
+    AVLKeys tree;
     EXPECT_EQ(tree.size(), 0U);
     EXPECT_EQ(tree.countKeysLessThan(0), 0U);
     EXPECT_EQ(tree.countKeysInRange(-1, 1), 0U);
     EXPECT_THROW(tree.countKeysInRange(1, -1), std::invalid_argument);
-    EXPECT_THROW(tree.getKeyBySortedIndex(0), std::out_of_range);
+    EXPECT_THROW(tree.findKthSmallestKey(1), std::out_of_range);
     tree.insertKey(3);
-    EXPECT_THROW(tree.getKeyBySortedIndex(1), std::out_of_range);
-    EXPECT_THROW(tree.getKeyBySortedIndex(std::numeric_limits<std::size_t>::max()),
+    EXPECT_THROW(tree.findKthSmallestKey(2), std::out_of_range);
+    EXPECT_THROW(tree.findKthSmallestKey(std::numeric_limits<std::size_t>::max()),
                  std::out_of_range);
 }
 
 TEST(AVLBackendTest, AssignmentExampleAndUniqueKeys) {
-    AVLTree tree;
+    AVLKeys tree;
     for (int key : {8, 2, -1}) {
         EXPECT_TRUE(tree.insertKey(key));
     }
     EXPECT_FALSE(tree.insertKey(2));
     EXPECT_EQ(tree.size(), 3U);
-    EXPECT_EQ(tree.getKeyBySortedIndex(0), -1);
-    EXPECT_EQ(tree.getKeyBySortedIndex(1), 2);
+    EXPECT_EQ(tree.findKthSmallestKey(1), -1);
+    EXPECT_EQ(tree.findKthSmallestKey(2), 2);
     EXPECT_EQ(tree.countKeysLessThan(3), 2U);
     EXPECT_EQ(tree.countKeysInRange(-1, 8), 2U);
     EXPECT_EQ(tree.countKeysInRange(2, 2), 0U);
-    EXPECT_THROW(tree.getKeyBySortedIndex(tree.size()), std::out_of_range);
-    EXPECT_THROW(tree.getKeyBySortedIndex(3), std::out_of_range);
+    EXPECT_THROW(tree.findKthSmallestKey(tree.size() + 1), std::out_of_range);
+    EXPECT_THROW(tree.findKthSmallestKey(0), std::out_of_range);
 }
 
 TEST(AVLBackendTest, AllFourRotationCases) {
@@ -51,12 +51,13 @@ TEST(AVLBackendTest, AllFourRotationCases) {
                               std::array{1, 2, 3},
                               std::array{3, 1, 2},
                               std::array{1, 3, 2}}) {
-        AVLTree tree;
+        AVLKeys tree;
         for (int key : input) {
             EXPECT_TRUE(tree.insertKey(key));
         }
         for (std::size_t index = 0; index < 3; ++index) {
-            EXPECT_EQ(tree.getKeyBySortedIndex(index), static_cast<int>(index + 1));
+            EXPECT_EQ(tree.findKthSmallestKey(index + 1),
+                      static_cast<int>(index + 1));
             EXPECT_EQ(tree.countKeysLessThan(static_cast<int>(index + 1)), index);
         }
     }
@@ -65,7 +66,7 @@ TEST(AVLBackendTest, AllFourRotationCases) {
 TEST(AVLBackendTest, ExtremeKeysAndRepeatedInsertions) {
     constexpr int MIN_KEY = std::numeric_limits<int>::min();
     constexpr int MAX_KEY = std::numeric_limits<int>::max();
-    AVLTree tree;
+    AVLKeys tree;
     for (int key : {MIN_KEY, 0, MAX_KEY}) {
         EXPECT_TRUE(tree.insertKey(key));
     }
@@ -77,12 +78,12 @@ TEST(AVLBackendTest, ExtremeKeysAndRepeatedInsertions) {
     EXPECT_EQ(tree.countKeysInRange(MIN_KEY, MIN_KEY), 0U);
     EXPECT_EQ(tree.countKeysLessThan(MIN_KEY), 0U);
     EXPECT_EQ(tree.countKeysLessThan(MAX_KEY), 2U);
-    EXPECT_EQ(tree.getKeyBySortedIndex(0), MIN_KEY);
-    EXPECT_EQ(tree.getKeyBySortedIndex(2), MAX_KEY);
+    EXPECT_EQ(tree.findKthSmallestKey(1), MIN_KEY);
+    EXPECT_EQ(tree.findKthSmallestKey(3), MAX_KEY);
 }
 
 TEST(AVLBackendTest, MixedOperationsMatchUniqueReference) {
-    AVLTree tree;
+    AVLKeys tree;
     std::set<int> reference;
     std::mt19937 random(42);
     std::uniform_int_distribution<int> distribution(-1000, 1000);
@@ -98,7 +99,7 @@ TEST(AVLBackendTest, MixedOperationsMatchUniqueReference) {
         for (int stored : reference) {
             expectedLess += stored < key;
             expectedRange += left < stored && stored <= right;
-            ASSERT_EQ(tree.getKeyBySortedIndex(index++), stored);
+            ASSERT_EQ(tree.findKthSmallestKey(++index), stored);
         }
         EXPECT_EQ(tree.countKeysLessThan(key), expectedLess);
         if (left <= right) {
@@ -114,13 +115,13 @@ TEST(AVLBackendTest, SortedReverseAndShuffledInputsPreserveRanks) {
     std::iota(input.begin(), input.end(), -5000);
     std::mt19937 random(1337);
     for (int order = 0; order < 3; ++order) {
-        AVLTree tree;
+        AVLKeys tree;
         for (std::size_t i = 0; i < input.size(); ++i) {
             ASSERT_TRUE(tree.insertKey(input[i]));
         }
         for (std::size_t i = 0; i < input.size(); ++i) {
             const int expected = static_cast<int>(i) - 5000;
-            EXPECT_EQ(tree.getKeyBySortedIndex(i), expected);
+            EXPECT_EQ(tree.findKthSmallestKey(i + 1), expected);
             EXPECT_EQ(tree.countKeysLessThan(expected), i);
         }
         if (order == 0) {
@@ -134,16 +135,16 @@ TEST(AVLBackendTest, SortedReverseAndShuffledInputsPreserveRanks) {
 // This test intentionally checks that moved-from trees remain empty and reusable.
 // NOLINTBEGIN(clang-analyzer-cplusplus.Move, bugprone-use-after-move)
 TEST(AVLBackendTest, CopiesAreIndependentAndMovedFromTreesAreReusable) {
-    AVLTree original;
+    AVLKeys original;
     for (int key : {8, 2, -1, 5, 20}) {
         original.insertKey(key);
     }
     auto copy = original;
     copy.insertKey(9);
     original.insertKey(-5);
-    EXPECT_EQ(copy.getKeyBySortedIndex(0), -1);
-    EXPECT_EQ(original.getKeyBySortedIndex(0), -5);
-    AVLTree assigned;
+    EXPECT_EQ(copy.findKthSmallestKey(1), -1);
+    EXPECT_EQ(original.findKthSmallestKey(1), -5);
+    AVLKeys assigned;
     assigned.insertKey(100);
     assigned = original;
     assigned.insertKey(7);
@@ -151,7 +152,7 @@ TEST(AVLBackendTest, CopiesAreIndependentAndMovedFromTreesAreReusable) {
     EXPECT_EQ(assigned.size(), 7U);
     auto& self = assigned;
     assigned = self;
-    AVLTree moved(std::move(copy));
+    AVLKeys moved(std::move(copy));
     EXPECT_EQ(moved.size(), 6U);
     EXPECT_EQ(copy.size(), 0U);
     EXPECT_TRUE(copy.insertKey(42));
@@ -161,14 +162,12 @@ TEST(AVLBackendTest, CopiesAreIndependentAndMovedFromTreesAreReusable) {
     EXPECT_TRUE(original.insertKey(99));
     assigned = std::move(self);
     EXPECT_EQ(assigned.size(), 6U);
-    EXPECT_EQ(original.getKeyBySortedIndex(0), 99);
-    EXPECT_EQ(copy.getKeyBySortedIndex(0), 42);
-    EXPECT_EQ(moved.getKeyBySortedIndex(0), -1);
+    EXPECT_EQ(original.findKthSmallestKey(1), 99);
+    EXPECT_EQ(copy.findKthSmallestKey(1), 42);
+    EXPECT_EQ(moved.findKthSmallestKey(1), -1);
 }
 // NOLINTEND(clang-analyzer-cplusplus.Move, bugprone-use-after-move)
 } // namespace
-
-static_assert(key_multitude::KeyMultitudeBackend<key_multitude::AVLTreeBackend>);
 
 TEST(AVLBackendTest, ConnectsLibraryTreeToCommonInterface) {
     key_multitude::KeyMultitude<key_multitude::AVLTreeBackend> keys;

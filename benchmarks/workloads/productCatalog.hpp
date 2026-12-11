@@ -138,7 +138,7 @@ private:
 public:
     static constexpr auto NAME = "product_catalog";
 
-    template <KeyMultitudeBackend Backend>
+    template <typename Backend>
     static void measure(benchmark::State& state) {
         const auto size = state.range(0);
         if (size <= 0 || size > MAX_HISTORY_SIZE) {

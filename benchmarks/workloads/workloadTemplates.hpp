@@ -11,7 +11,7 @@
 
 namespace key_multitude::benchmark_workload {
 
-template <KeyMultitudeBackend Backend, typename Query>
+template <typename Backend, typename Query>
 void measureReadQueries(benchmark::State& state, const PreparedWorkload& workload,
                         Query query) {
     KeyMultitude<Backend> keys;
@@ -32,7 +32,7 @@ void measureReadQueries(benchmark::State& state, const PreparedWorkload& workloa
     state.SetItemsProcessed(state.iterations() * workload.keysPerBatch);
 }
 
-template <KeyMultitudeBackend Backend, typename RunBatch>
+template <typename Backend, typename RunBatch>
 void measureWithFreshMultitude(benchmark::State& state,
                                std::span<const int> populationKeys,
                                int operationsPerBatch, RunBatch runBatch) {
@@ -53,7 +53,7 @@ void measureWithFreshMultitude(benchmark::State& state,
     state.SetItemsProcessed(state.iterations() * operationsPerBatch);
 }
 
-template <KeyMultitudeBackend Backend, typename RunBatch>
+template <typename Backend, typename RunBatch>
 void measureWithFreshMultitude(benchmark::State& state, int multitudeStartSize,
                                int operationsPerBatch, RunBatch runBatch) {
     const auto populationKeys = makePopulationKeys(multitudeStartSize);

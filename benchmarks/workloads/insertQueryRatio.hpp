@@ -88,7 +88,7 @@ public:
         std::pair{"mixed_all_queries", QUERIES},
     };
 
-    template <KeyMultitudeBackend Backend>
+    template <typename Backend>
     static void measure(benchmark::State& state,
                         std::span<const MixedOperation> queries) {
         const auto size = static_cast<int>(state.range(0));

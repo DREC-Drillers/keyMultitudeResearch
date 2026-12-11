@@ -6,9 +6,13 @@
 
 namespace key_multitude {
 
+template <class Backend>
+class KeyMultitude;
+
 template <std::size_t minDegree>
 class BTreeBackend {
-public:
+    friend class KeyMultitude<BTreeBackend<minDegree>>;
+
     bool insertKey(int key) {
         tree_.insert(key);
         return true;
@@ -34,7 +38,6 @@ public:
         return tree_.getKeyBySortedIndex(zeroBasedIndex);
     }
 
-private:
     general_functions::BTree<int, minDegree> tree_;
 };
 

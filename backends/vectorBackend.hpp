@@ -7,8 +7,12 @@
 
 namespace key_multitude {
 
+template <class Backend>
+class KeyMultitude;
+
 class VectorBackend {
-public:
+    friend class KeyMultitude<VectorBackend>;
+
     bool insertKey(int key) {
         const auto insertionIt = std::upper_bound(keys_.begin(), keys_.end(), key);
         keys_.insert(insertionIt, key);
@@ -41,7 +45,6 @@ public:
         return keys_.at(zeroBasedIndex);
     }
 
-private:
     std::vector<int> keys_;
 };
 

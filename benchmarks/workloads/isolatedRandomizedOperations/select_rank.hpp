@@ -11,7 +11,7 @@ namespace key_multitude::benchmark_workload {
 struct SelectRankWorkload {
     static constexpr auto NAME = "select_rank";
 
-    template <KeyMultitudeBackend Backend>
+    template <typename Backend>
     static void measure(benchmark::State& state) {
         const auto workload =
             WorkloadBuilder(static_cast<int>(state.range(0))).build();

@@ -6,8 +6,12 @@
 
 namespace key_multitude {
 
+template <class Backend>
+class KeyMultitude;
+
 class AVLTreeBackend {
-public:
+    friend class KeyMultitude<AVLTreeBackend>;
+
     bool insertKey(int key) { return tree_.insert(key); }
 
     std::size_t size() const noexcept { return tree_.size(); }
@@ -19,16 +23,11 @@ public:
             throw std::invalid_argument(
                 "Left range boundary must not exceed right boundary");
         }
-        return rankAfter(right) - rankAfter(left);
+        return tree_.countKeysLessThanOrEqual(right) -
+               tree_.countKeysLessThanOrEqual(left);
     }
 
     int getKeyBySortedIndex(std::size_t index) const { return tree_.select(index); }
-
-private:
-    std::size_t rankAfter(int key) const {
-        const auto next = tree_.upper_bound(key);
-        return next == tree_.end() ? tree_.size() : tree_.rank(*next);
-    }
 
     general_functions::AVLTree<int> tree_;
 };

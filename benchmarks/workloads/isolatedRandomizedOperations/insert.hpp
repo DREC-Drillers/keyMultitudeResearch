@@ -12,7 +12,7 @@ namespace key_multitude::benchmark_workload {
 struct InsertWorkload {
     static constexpr auto NAME = "insert";
 
-    template <KeyMultitudeBackend Backend>
+    template <typename Backend>
     static void measure(benchmark::State& state) {
         const auto size = static_cast<int>(state.range(0));
         const int keysPerBatch = std::clamp(size / 100, 16, 256);
